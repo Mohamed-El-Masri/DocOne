@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل مشروع Sira.TalabatReviewsSync الشامل</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-star"></i>
+                <span>دليل Reviews Sync</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#overview">نظرة عامة</a></li>
+                <li><a href="#architecture">الهيكلة</a></li>
+                <li><a href="#rabbitmq">RabbitMQ</a></li>
+                <li><a href="#flow">سير العمل</a></li>
+                <li><a href="#patterns">Design Patterns</a></li>
+                <li><a href="#expansion">التوسع</a></li>
+                <li><a href="#solutions">الحلول</a></li>
+            </ul>
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <i class="fas fa-code"></i>
+                    دليل مشروع Sira.TalabatReviewsSync
+                </h1>
+                <p class="hero-subtitle">
+                    دليل شامل ومفصل لفهم نظام مزامنة ومعالجة آراء العملاء من مصادر متعددة
+                </p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-layer-group"></i>
+                        <span>7 طبقات</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-cogs"></i>
+                        <span>8+ تقنيات</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>5 Design Patterns</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overview Section -->
+    <section id="overview" class="section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-eye"></i>
+                نظرة عامة على المشروع
+            </h2>
+            
+            <div class="card highlight-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bullseye"></i> الفكرة الرئيسية</h3>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        المشروع عبارة عن <strong>نظام موزع ومتكامل</strong> لجمع ومعالجة وتوزيع آراء العملاء من مصدر طلبات (Talabat) 
+                        إلى أنظمة أخرى في الشركة باستخدام معمارية Microservices وEvent-Driven Architecture.
+                    </p>
+                    
+                    <div class="analogy-box">
+                        <h4><i class="fas fa-lightbulb"></i> التشبيه الكامل</h4>
+                        <p>
+                            تخيل المشروع كـ <strong>مركز عمليات ذكي</strong> في شركة لوجستية:
+                        </p>
+                        <ul class="analogy-list">
+                            <li><strong>طلبات (Talabat)</strong> = مصدر البضائع (المورد)</li>
+                            <li><strong>Scraper API</strong> = سيارات الشحن التي تجلب البضائع</li>
+                            <li><strong>API Backend</strong> = المستودع الرئيسي (يخزن ويرتب)</li>
+                            <li><strong>RabbitMQ</strong> = نظام التوزيع الداخلي (conveyor belts)</li>
+                            <li><strong>Consumers</strong> = الأقسام المختلفة التي تستقبل البضائع</li>
+                            <li><strong>Hangfire</strong> = نظام الجدولة (الساعات والمنبهات)</li>
+                            <li><strong>PostgreSQL</strong> = المخازن الدائمة</li>
+                            <li><strong>Redis</strong> = الرفوف السريعة (المخزن المؤقت)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tasks"></i> ماذا يفعل النظام؟</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check-circle"></i> جلب آراء العملاء من Talabat بشكل دوري</li>
+                            <li><i class="fas fa-check-circle"></i> معالجة وتنظيف البيانات المستلمة</li>
+                            <li><i class="fas fa-check-circle"></i> حفظ الآراء في قاعدة بيانات PostgreSQL</li>
+                            <li><i class="fas fa-check-circle"></i> حساب الإحصائيات والملخصات</li>
+                            <li><i class="fas fa-check-circle"></i> نشر الملخصات عبر RabbitMQ</li>
+                            <li><i class="fas fa-check-circle"></i> استقبال إشعارات من أنظمة أخرى</li>
+                            <li><i class="fas fa-check-circle"></i> معالجة الآراء غير المعالجة</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cogs"></i> التقنيات المستخدمة</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="tech-stack">
+                            <div class="tech-item">
+                                <i class="fas fa-code"></i>
+                                <div>
+                                    <strong>ASP.NET Core 9.0</strong>
+                                    <small>إطار العمل الأساسي</small>
+                                </div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-database"></i>
+                                <div>
+                                    <strong>PostgreSQL + EF Core</strong>
+                                    <small>قاعدة البيانات و ORM</small>
+                                </div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-exchange-alt"></i>
+                                <div>
+                                    <strong>RabbitMQ (CAP)</strong>
+                                    <small>Message Broker</small>
+                                </div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Hangfire</strong>
+                                    <small>Background Jobs Scheduler</small>
+                                </div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-bolt"></i>
+                                <div>
+                                    <strong>Redis</strong>
+                                    <small>In-Memory Cache</small>
+                                </div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-project-diagram"></i>
+                                <div>
+                                    <strong>MediatR</strong>
+                                    <small>CQRS Implementation</small>
+                                </div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-file-alt"></i>
+                                <div>
+                                    <strong>Serilog</strong>
+                                    <small>Structured Logging</small>
+                                </div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <div>
+                                    <strong>FluentValidation</strong>
+                                    <small>Data Validation</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section id="architecture" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-sitemap"></i>
+                الهيكلة المعمارية (Architecture)
+            </h2>
+
+            <div class="architecture-overview">
+                <p class="lead text-center">
+                    المشروع مبني على <strong>Clean Architecture</strong> مع تطبيق <strong>Domain-Driven Design (DDD)</strong> 
+                    وفصل واضح بين الطبقات
+                </p>
+            </div>
+
+            <!-- Layer 1: Domain -->
+            <div class="card layer-card">
+                <div class="layer-header layer-domain">
+                    <h3><i class="fas fa-gem"></i> الطبقة 1: Domain (القلب)</h3>
+                    <span class="layer-badge">Core Layer</span>
+                </div>
+                <div class="card-body">
+                    <p class="layer-description">
+                        هذه الطبقة هي <strong>قلب النظام</strong> وتحتوي على المنطق العملي الأساسي والكيانات والقواعد التي لا تعتمد على أي تقنية خارجية.
+                    </p>
+                    
+                    <div class="grid-3">
+                        <div class="sub-layer">
+                            <h4><i class="fas fa-cube"></i> Entities (الكيانات)</h4>
+                            <div class="code-block">
+                                <pre><code>// Review.cs - كيان الرأي
+public class Review : BaseEntity
+{
+    public SourceType Source { get; set; }
+    public int Rate { get; set; }
+    public string Feedback { get; set; }
+    public string ReviewerName { get; set; }
+    public DateTime? PublishedAt { get; set; }
+    public DateTime? ScrapedAt { get; set; }
+    public DateOnly ReviewDate { get; set; }
+    public long? LocationID { get; set; }
+    public string Sentiment { get; set; }
+    public bool IsProcessed { get; set; }
+}</code></pre>
+                            </div>
+                            <ul class="feature-list small">
+                                <li><strong>Review</strong>: رأي العميل</li>
+                                <li><strong>Location</strong>: الفرع/المطعم</li>
+                                <li><strong>SourceReviewSummary</strong>: ملخص الآراء</li>
+                                <li><strong>Customer</strong>: العميل</li>
+                            </ul>
+                        </div>
+
+                        <div class="sub-layer">
+                            <h4><i class="fas fa-list"></i> Enums (الثوابت)</h4>
+                            <div class="code-block">
+                                <pre><code>// SourceType.cs
+public enum SourceType
+{
+    Talabat = 1,
+    Google = 2,
+    Facebook = 3,
+    Jahez = 4,
+    HungerStation = 5,
+    Mrsool = 6,
+    ToYou = 7
+}
+
+// ReviewRate.cs
+public enum ReviewRate
+{
+    OneStar = 1,
+    TwoStars = 2,
+    ThreeStars = 3,
+    FourStars = 4,
+    FiveStars = 5
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div class="sub-layer">
+                            <h4><i class="fas fa-layer-group"></i> UnitOfWork</h4>
+                            <div class="code-block">
+                                <pre><code>// IUnitOfWork.cs
+public interface IUnitOfWork
+{
+    ApplicationDbContext _context { get; set; }
+    
+    Task&lt;bool&gt; SaveChangesAsync();
+    Task BeginTransactionAsync();
+    Task CommitTransactionAsync();
+    Task RollbackTransactionAsync();
+}</code></pre>
+                            </div>
+                            <p class="info-box">
+                                <i class="fas fa-info-circle"></i>
+                                يضمن تنفيذ كل العمليات معاً أو إلغاء الكل (Atomicity)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 2: Application -->
+            <div class="card layer-card">
+                <div class="layer-header layer-application">
+                    <h3><i class="fas fa-cogs"></i> الطبقة 2: Application (منطق العمل)</h3>
+                    <span class="layer-badge">Business Logic</span>
+                </div>
+                <div class="card-body">
+                    <p class="layer-description">
+                        تحتوي على <strong>Use Cases</strong> والعمليات التي يقوم بها النظام باستخدام <strong>CQRS Pattern</strong>
+                    </p>
+
+                    <div class="grid-2">
+                        <div class="sub-layer">
+                            <h4><i class="fas fa-folder-open"></i> Features (المميزات)</h4>
+                            <div class="features-tree">
+                                <ul class="tree-structure">
+                                    <li>
+                                        <i class="fas fa-folder"></i> <strong>LaunchTalabatRecentReviewScraper</strong>
+                                        <ul>
+                                            <li><i class="fas fa-file-code"></i> LaunchTalabatRecentReviewScraperOrchestrator.cs</li>
+                                            <li><i class="fas fa-file-code"></i> ProcessTalabatLocationRecentReviewsCommand.cs</li>
+                                            <li><i class="fas fa-file-code"></i> GetTalabatLocationsQuery.cs</li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-folder"></i> <strong>Common/Locations</strong>
+                                        <ul>
+                                            <li><i class="fas fa-file-code"></i> SaveTalabatReviewsCommand.cs</li>
+                                            <li><i class="fas fa-file-code"></i> UpSertTalabatSourceReviewSummaryOrchestrator.cs</li>
+                                            <li><i class="fas fa-file-code"></i> GetLocationsWithReviewSummaryQuery.cs</li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-folder"></i> <strong>AddLocation</strong>
+                                        <ul>
+                                            <li><i class="fas fa-file-code"></i> AddLocationCommand.cs</li>
+                                            <li><i class="fas fa-file-code"></i> EditLocationCommand.cs</li>
+                                            <li><i class="fas fa-file-code"></i> DeleteLocationCommand.cs</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="sub-layer">
+                            <h4><i class="fas fa-clock"></i> Schedulers (المجدولة)</h4>
+                            <div class="scheduler-list">
+                                <div class="scheduler-item">
+                                    <div class="scheduler-icon">
+                                        <i class="fas fa-download"></i>
+                                    </div>
+                                    <div class="scheduler-content">
+                                        <h5>TalabatRecentReviewsScheduler</h5>
+                                        <p>جلب آراء آخر 24 ساعة من طلبات</p>
+                                        <code>Cron: 0 2 * * * (يومياً 2 صباحاً)</code>
+                                    </div>
+                                </div>
+
+                                <div class="scheduler-item">
+                                    <div class="scheduler-icon">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </div>
+                                    <div class="scheduler-content">
+                                        <h5>PublishLocationReviewSummaryScheduler</h5>
+                                        <p>نشر ملخصات الآراء عبر RabbitMQ</p>
+                                        <code>Cron: 0 3 * * * (يومياً 3 صباحاً)</code>
+                                    </div>
+                                </div>
+
+                                <div class="scheduler-item">
+                                    <div class="scheduler-icon">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </div>
+                                    <div class="scheduler-content">
+                                        <h5>ProcessNonProcessedReviewsScheduler</h5>
+                                        <p>معالجة الآراء المؤجلة</p>
+                                        <code>Cron: */30 * * * * (كل 30 دقيقة)</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cqrs-explanation">
+                        <h4><i class="fas fa-project-diagram"></i> CQRS Pattern Explained</h4>
+                        <div class="grid-2">
+                            <div class="cqrs-side">
+                                <div class="cqrs-header command-header">
+                                    <i class="fas fa-edit"></i> Commands (الكتابة)
+                                </div>
+                                <div class="code-block">
+                                    <pre><code>// SaveTalabatReviewsCommand.cs
+public record SaveTalabatReviewsCommand(
+    long LocationId,
+    List&lt;Review&gt; Reviews,
+    DateTime TimeStamp
+) : IRequest&lt;RequestResult&lt;bool&gt;&gt;;
+
+// الاستخدام
+var result = await _mediator.Send(
+    new SaveTalabatReviewsCommand(
+        locationId: 123,
+        reviews: reviewsList,
+        timeStamp: DateTime.UtcNow
+    )
+);</code></pre>
+                                </div>
+                                <p class="info-box">
+                                    <i class="fas fa-info-circle"></i>
+                                    Commands تغير حالة النظام (Insert, Update, Delete)
+                                </p>
+                            </div>
+
+                            <div class="cqrs-side">
+                                <div class="cqrs-header query-header">
+                                    <i class="fas fa-search"></i> Queries (القراءة)
+                                </div>
+                                <div class="code-block">
+                                    <pre><code>// GetTalabatLocationsQuery.cs
+public record GetTalabatLocationsQuery() 
+    : IRequest&lt;RequestResult&lt;List&lt;LocationDto&gt;&gt;&gt;;
+
+// الاستخدام
+var result = await _mediator.Send(
+    new GetTalabatLocationsQuery()
+);
+
+if (result.IsSuccess)
+{
+    var locations = result.Data;
+}</code></pre>
+                                </div>
+                                <p class="info-box">
+                                    <i class="fas fa-info-circle"></i>
+                                    Queries تقرأ البيانات فقط (Select)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 3: Infrastructure -->
+            <div class="card layer-card">
+                <div class="layer-header layer-infrastructure">
+                    <h3><i class="fas fa-toolbox"></i> الطبقة 3: Infrastructure (البنية التحتية)</h3>
+                    <span class="layer-badge">Implementation</span>
+                </div>
+                <div class="card-body">
+                    <p class="layer-description">
+                        تحتوي على التنفيذ الفعلي للتعامل مع التقنيات الخارجية (Database, Cache, MessageBroker)
+                    </p>
+
+                    <div class="grid-3">
+                        <div class="sub-layer">
+                            <h4><i class="fas fa-database"></i> Persistence</h4>
+                            <ul class="feature-list small">
+                                <li><strong>ApplicationDbContext</strong>: EF Core DbContext</li>
+                                <li><strong>Repository&lt;T&gt;</strong>: Generic Repository Pattern</li>
+                                <li><strong>UnitOfWork</strong>: Transaction Management</li>
+                                <li><strong>Interceptors</strong>: DateTime, Cancellation</li>
+                            </ul>
+                            <div class="code-block">
+                                <pre><code>// Repository Usage
+var reviews = await _repository
+    .GetAllAsync(
+        r => r.LocationID == 123 
+        && r.IsProcessed == false
+    );</code></pre>
+                            </div>
+                        </div>
+
+                        <div class="sub-layer">
+                            <h4><i class="fas fa-bolt"></i> Cache (Redis)</h4>
+                            <ul class="feature-list small">
+                                <li><strong>HybridCache</strong>: L1 (Memory) + L2 (Redis)</li>
+                                <li><strong>IHybridCacheRepository</strong>: واجهة الكاش</li>
+                                <li><strong>Tag-based Invalidation</strong>: حذف ذكي</li>
+                            </ul>
+                            <div class="code-block">
+                                <pre><code>// Cache Usage
+await _cache.SetAsync(
+    cacheKey: "locations:123",
+    value: locationData,
+    duration: TimeSpan.FromMinutes(30),
+    tags: new[] { "locations" }
+);</code></pre>
+                            </div>
+                        </div>
+
+                        <div class="sub-layer">
+                            <h4><i class="fas fa-exchange-alt"></i> MessageBroker</h4>
+                            <ul class="feature-list small">
+                                <li><strong>EventPublisher</strong>: نشر الأحداث</li>
+                                <li><strong>Consumers</strong>: استقبال الأحداث</li>
+                                <li><strong>Messages</strong>: قوالب الرسائل</li>
+                                <li><strong>Interceptors</strong>: معالجة قبل/بعد</li>
+                            </ul>
+                            <p class="info-box">
+                                <i class="fas fa-arrow-left"></i>
+                                سيتم شرح RabbitMQ بالتفصيل في القسم الخاص
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Remaining Layers Summary -->
+            <div class="grid-2">
+                <div class="card layer-card">
+                    <div class="layer-header layer-extensions">
+                        <h4><i class="fas fa-puzzle-piece"></i> Extensions</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>ملفات تكوين وإعداد الخدمات</p>
+                        <ul class="compact-list">
+                            <li>HangfireExtensions</li>
+                            <li>SerilogExtensions</li>
+                            <li>PersistenceExtension</li>
+                            <li>MessageBrokerExtension</li>
+                            <li>HybridCacheExtensions</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card layer-card">
+                    <div class="layer-header layer-middlewares">
+                        <h4><i class="fas fa-filter"></i> Middlewares</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Pipelines تمر عليها كل الطلبات</p>
+                        <ul class="compact-list">
+                            <li>GlobalExceptionMiddleware</li>
+                            <li>TransactionMiddleware</li>
+                            <li>RequestTimeoutMiddleware</li>
+                            <li>SlowRequestLoggingMiddleware</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RabbitMQ Deep Dive Section -->
+    <section id="rabbitmq" class="section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-exchange-alt"></i>
+                RabbitMQ: قلب النظام الموزع
+            </h2>
+
+            <div class="card highlight-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-question-circle"></i> ما هو RabbitMQ؟</h3>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        <strong>RabbitMQ</strong> هو <strong>Message Broker</strong> (وسيط رسائل) يعمل كـ <strong>ساعي بريد ذكي</strong> 
+                        بين الأنظمة المختلفة، يستقبل الرسائل من نظام ويوصلها لنظام آخر بشكل <strong>آمن وموثوق ومضمون</strong>.
+                    </p>
+
+                    <div class="analogy-box">
+                        <h4><i class="fas fa-lightbulb"></i> التشبيه التفصيلي</h4>
+                        <p>تخيل <strong>مكتب بريد</strong> في مدينة كبيرة:</p>
+                        <div class="grid-2">
+                            <div>
+                                <ul class="analogy-list">
+                                    <li><strong>Producer (الناشر)</strong> = الشخص اللي بيبعت الجواب</li>
+                                    <li><strong>Exchange (الموزع)</strong> = موظف الاستقبال اللي بيصنف الجوابات</li>
+                                    <li><strong>Queue (الطابور)</strong> = صندوق البريد الخاص بكل عنوان</li>
+                                    <li><strong>Consumer (المستقبل)</strong> = الشخص اللي بيستلم الجواب</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <ul class="analogy-list">
+                                    <li><strong>Routing Key</strong> = العنوان المكتوب على المظروف</li>
+                                    <li><strong>Binding</strong> = القاعدة: "الجوابات لعنوان X تروح Queue Y"</li>
+                                    <li><strong>Message</strong> = محتوى الجواب (JSON)</li>
+                                    <li><strong>Acknowledgment</strong> = إشعار الاستلام</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RabbitMQ Components -->
+            <div class="rabbitmq-components">
+                <h3 class="subsection-title"><i class="fas fa-cubes"></i> مكونات RabbitMQ بالتفصيل</h3>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header rabbitmq-producer">
+                            <h4><i class="fas fa-upload"></i> Producer (الناشر)</h4>
+                        </div>
+                        <div class="card-body">
+                            <p>التطبيق/الخدمة التي <strong>ترسل الرسائل</strong></p>
+                            <div class="code-block">
+                                <pre><code>// في مشروعنا: EventPublisher
+public class EventPublisher : IEventPublisher
+{
+    private List&lt;MessageBrokerEvent&gt; _events = new();
+    
+    public void AddEvent(MessageBrokerEvent evt)
+    {
+        _events.Add(evt);
+    }
+    
+    public void Publish()
+    {
+        foreach (var evt in _events)
+        {
+            _capPublisher.Publish(
+                name: evt.RoutingKey,
+                contentObj: evt.Message
+            );
+        }
+        _events.Clear();
+    }
+}</code></pre>
+                            </div>
+                            <div class="usage-example">
+                                <strong>مثال الاستخدام:</strong>
+                                <pre><code>var message = new ReviewSummaryMessage
+{
+    LocationID = 123,
+    Rating = 4.5,
+    TotalResponseCount = 100
+};
+
+var routingKey = "review.summary.published";
+_eventPublisher.AddEvent(
+    new MessageBrokerEvent(message, routingKey)
+);
+_eventPublisher.Publish();</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header rabbitmq-exchange">
+                            <h4><i class="fas fa-random"></i> Exchange (الموزع)</h4>
+                        </div>
+                        <div class="card-body">
+                            <p>يستقبل الرسائل من Producer ويوزعها على Queues</p>
+                            <div class="exchange-types">
+                                <div class="exchange-type">
+                                    <strong><i class="fas fa-bullseye"></i> Direct Exchange</strong>
+                                    <p>يرسل الرسالة للـ Queue اللي routing key بتاعها بتطابق بالظبط</p>
+                                    <code>Routing Key: "location.created" → Queue: "location_created_queue"</code>
+                                </div>
+                                <div class="exchange-type">
+                                    <strong><i class="fas fa-broadcast-tower"></i> Fanout Exchange</strong>
+                                    <p>يرسل الرسالة لكل الـ Queues المربوطة (Broadcast)</p>
+                                    <code>كل الأنظمة تستقبل نفس الرسالة</code>
+                                </div>
+                                <div class="exchange-type">
+                                    <strong><i class="fas fa-route"></i> Topic Exchange</strong>
+                                    <p>يرسل بناءً على pattern matching</p>
+                                    <code>"review.*.published" يطابق "review.summary.published"</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header rabbitmq-queue">
+                            <h4><i class="fas fa-inbox"></i> Queue (الطابور)</h4>
+                        </div>
+                        <div class="card-body">
+                            <p>مكان تخزين الرسائل حتى يستلمها Consumer</p>
+                            <div class="queue-features">
+                                <ul class="feature-list">
+                                    <li><i class="fas fa-check"></i> <strong>Durable</strong>: الرسائل تبقى حتى بعد إعادة تشغيل RabbitMQ</li>
+                                    <li><i class="fas fa-check"></i> <strong>FIFO</strong>: First In First Out (الأول يدخل الأول يخرج)</li>
+                                    <li><i class="fas fa-check"></i> <strong>Multiple Consumers</strong>: عدة مستهلكين لنفس الـ Queue</li>
+                                    <li><i class="fas fa-check"></i> <strong>Dead Letter Queue</strong>: لو فشلت الرسالة تروح Queue تاني</li>
+                                </ul>
+                            </div>
+                            <div class="code-block">
+                                <pre><code>// تكوين Queue في CAP
+services.AddCap(options =>
+{
+    options.UseRabbitMQ(rabbitMQOptions =>
+    {
+        rabbitMQOptions.HostName = "localhost";
+        rabbitMQOptions.QueueName = "talabat.reviews.queue";
+    });
+});</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header rabbitmq-consumer">
+                            <h4><i class="fas fa-download"></i> Consumer (المستقبل)</h4>
+                        </div>
+                        <div class="card-body">
+                            <p>التطبيق/الخدمة التي <strong>تستقبل وتعالج الرسائل</strong></p>
+                            <div class="code-block">
+                                <pre><code>// في مشروعنا: CreatedLocationConsumer
+public class CreatedLocationConsumer 
+    : IBaseConsumer&lt;CreatedLocationMessage&gt;
+{
+    private readonly IMediator _mediator;
+    
+    public CreatedLocationConsumer(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+    
+    [CapDirectSubscribe("location.created")]
+    public async Task Consume(
+        CreatedLocationMessage message
+    )
+    {
+        await _mediator.Send(
+            new AddLocationOrchestrator(
+                locationID: message.LocationID,
+                locationName: message.LocationName,
+                talabatIDs: message.TalabatLocationsIDs,
+                companyID: message.CompanyID
+            )
+        );
+    }
+}</code></pre>
+                            </div>
+                            <p class="info-box">
+                                <i class="fas fa-info-circle"></i>
+                                الـ <code>[CapDirectSubscribe]</code> attribute بيربط Consumer بـ routing key معين
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RabbitMQ Flow in Our Project -->
+            <div class="card highlight-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-project-diagram"></i> كيف يعمل RabbitMQ في مشروعنا؟</h3>
+                </div>
+                <div class="card-body">
+                    <div class="flow-diagram">
+                        <div class="flow-step">
+                            <div class="flow-number">1</div>
+                            <div class="flow-content">
+                                <h4>Scheduler ينفذ المهمة</h4>
+                                <p>PublishLocationReviewSummaryScheduler يجمع الملخصات</p>
+                            </div>
+                        </div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">
+                            <div class="flow-number">2</div>
+                            <div class="flow-content">
+                                <h4>إنشاء الرسائل</h4>
+                                <pre><code>var message = new ReviewSummaryMessage {
+    LocationID = 123,
+    Rating = 4.5,
+    TotalResponseCount = 100
+};</code></pre>
+                            </div>
+                        </div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">
+                            <div class="flow-number">3</div>
+                            <div class="flow-content">
+                                <h4>EventPublisher ينشر</h4>
+                                <pre><code>_eventPublisher.AddEvent(
+    new MessageBrokerEvent(
+        message, 
+        "review.summary.published"
+    )
+);
+_eventPublisher.Publish();</code></pre>
+                            </div>
+                        </div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">
+                            <div class="flow-number">4</div>
+                            <div class="flow-content">
+                                <h4>RabbitMQ يستقبل</h4>
+                                <p>الرسالة تذهب إلى Exchange ثم Queue</p>
+                            </div>
+                        </div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">
+                            <div class="flow-number">5</div>
+                            <div class="flow-content">
+                                <h4>أنظمة أخرى تستقبل</h4>
+                                <p>نظام التقارير، Dashboard، نظام الإشعارات... إلخ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Why RabbitMQ? -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header success-header">
+                        <h4><i class="fas fa-thumbs-up"></i> لماذا نستخدم RabbitMQ؟</h4>
+                    </div>
+                    <div class="card-body">
+                        <ul class="feature-list">
+                            <li>
+                                <i class="fas fa-check-circle"></i> 
+                                <strong>Decoupling (فك الارتباط)</strong>
+                                <p>الأنظمة لا تعرف بعضها - كل نظام مستقل</p>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Reliability (الموثوقية)</strong>
+                                <p>الرسائل لا تضيع حتى لو النظام المستقبل متوقف</p>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Scalability (قابلية التوسع)</strong>
+                                <p>يمكن إضافة مستقبلين جدد بسهولة</p>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Async Processing (معالجة غير متزامنة)</strong>
+                                <p>الناشر لا ينتظر المستقبل</p>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Load Balancing</strong>
+                                <p>توزيع الحمل على عدة Consumers</p>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Retry Mechanism</strong>
+                                <p>إعادة المحاولة تلقائياً عند الفشل</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header info-header">
+                        <h4><i class="fas fa-random"></i> بدائل RabbitMQ</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alternative">
+                            <h5><i class="fas fa-bolt"></i> Apache Kafka</h5>
+                            <p><strong>الأفضل لـ:</strong> Big Data و Event Streaming</p>
+                            <p><strong>المميزات:</strong> throughput عالي جداً، log-based storage</p>
+                            <p><strong>العيوب:</strong> معقد في الإعداد، Overkill للمشاريع الصغيرة</p>
+                        </div>
+
+                        <div class="alternative">
+                            <h5><i class="fas fa-cloud"></i> Azure Service Bus</h5>
+                            <p><strong>الأفضل لـ:</strong> تطبيقات على Azure Cloud</p>
+                            <p><strong>المميزات:</strong> managed service، integration مع Azure</p>
+                            <p><strong>العيوب:</strong> مكلف، vendor lock-in</p>
+                        </div>
+
+                        <div class="alternative">
+                            <h5><i class="fas fa-database"></i> Redis Pub/Sub</h5>
+                            <p><strong>الأفضل لـ:</strong> real-time messaging بسيط</p>
+                            <p><strong>المميزات:</strong> سريع جداً، بسيط</p>
+                            <p><strong>العيوب:</strong> لا يوجد persistence، fire-and-forget</p>
+                        </div>
+
+                        <div class="alternative">
+                            <h5><i class="fas fa-amazon"></i> Amazon SQS</h5>
+                            <p><strong>الأفضل لـ:</strong> تطبيقات على AWS</p>
+                            <p><strong>المميزات:</strong> fully managed، scalable</p>
+                            <p><strong>العيوب:</strong> تكلفة حسب الاستخدام</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RabbitMQ Best Practices -->
+            <div class="card highlight-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-star"></i> Best Practices في استخدام RabbitMQ</h3>
+                </div>
+                <div class="card-body">
+                    <div class="grid-2">
+                        <div>
+                            <h4><i class="fas fa-check"></i> ✅ افعل</h4>
+                            <ul class="practice-list good">
+                                <li>استخدم Durable Queues للرسائل المهمة</li>
+                                <li>اعمل Acknowledgment بعد معالجة الرسالة بنجاح</li>
+                                <li>استخدم Dead Letter Queues</li>
+                                <li>راقب حجم الـ Queues باستمرار</li>
+                                <li>استخدم Connection Pooling</li>
+                                <li>اعمل Retry Logic مع Exponential Backoff</li>
+                                <li>استخدم Message TTL (Time To Live)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4><i class="fas fa-times"></i> ❌ لا تفعل</h4>
+                            <ul class="practice-list bad">
+                                <li>لا ترسل رسائل ضخمة (> 1MB)</li>
+                                <li>لا تعمل Heavy Processing في Consumer</li>
+                                <li>لا تستخدم Auto-Ack للعمليات المهمة</li>
+                                <li>لا تنسى إغلاق Connections</li>
+                                <li>لا تضع Sensitive Data في الرسائل</li>
+                                <li>لا تستخدم نفس الـ Queue لأنواع مختلفة</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Flow Section -->
+    <section id="flow" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-route"></i>
+                سير العمل الكامل (Complete Flow)
+            </h2>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-marker">1</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-clock"></i> Hangfire يطلق Scheduler</h3>
+                        <p>حسب الـ Cron Expression المحدد</p>
+                        <div class="code-block">
+                            <pre><code>RecurringJob.AddOrUpdate&lt;TalabatRecentReviewsScheduler&gt;(
+    "talabat-reviews-import",
+    x => x.Execute(),
+    "0 2 * * *" // كل يوم 2 صباحاً
+);</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">2</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-user-tie"></i> Orchestrator يخطط</h3>
+                        <p>LaunchTalabatRecentReviewScraperOrchestrator يجلب كل الفروع</p>
+                        <div class="code-block">
+                            <pre><code>var locations = await _mediator.Send(
+    new GetTalabatLocationsQuery()
+);
+
+// يوزع الـ Jobs على 30 دقيقة لتوزيع الحمل
+double delayInterval = 30.0 / totalJobs;</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">3</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-tasks"></i> إنشاء Background Jobs</h3>
+                        <p>لكل فرع، يتم إنشاء ProcessTalabatLocationRecentReviewsCommand</p>
+                        <div class="code-block">
+                            <pre><code>BackgroundJob.Schedule&lt;IMediator&gt;(
+    mediator => mediator.Send(
+        new ProcessTalabatLocationRecentReviewsCommand(
+            location, talabatLocationId, reviewCount
+        )
+    ),
+    delay: TimeSpan.FromMinutes(jobIndex * delayInterval)
+);</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">4</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-download"></i> استدعاء Scraper API</h3>
+                        <p>الاتصال بـ API الخارجي لجلب الآراء</p>
+                        <div class="code-block">
+                            <pre><code>GET https://scraping-render-9ijs.onrender.com/talabat
+    ?locationId=123
+    &timeStamp=2025-12-29:00:00
+    &limitPerRequest=5
+    &maxReviews=100
+
+Response:
+{
+  "success": true,
+  "reviews": {
+    "count": 50,
+    "reviews": [...]
+  }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">5</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-filter"></i> معالجة وتنقية البيانات</h3>
+                        <p>ReviewDateFilterService يفلتر الآراء الجديدة فقط</p>
+                        <div class="code-block">
+                            <pre><code>var filteredReviews = _reviewDateFilterService
+    .FilterNewReviews(
+        allReviews, 
+        lastScrapedDate, 
+        currentReviewCount
+    );</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">6</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-save"></i> حفظ في Database</h3>
+                        <p>SaveTalabatReviewsCommand يحفظ الآراء</p>
+                        <div class="code-block">
+                            <pre><code>await _mediator.Send(
+    new SaveTalabatReviewsCommand(
+        locationId: location.LocationId,
+        reviews: filteredReviews,
+        timeStamp: DateTime.UtcNow
+    )
+);
+
+await _unitOfWork.SaveChangesAsync();</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">7</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-calculator"></i> تحديث الملخصات</h3>
+                        <p>UpSertTalabatSourceReviewSummaryOrchestrator يحسب المتوسطات</p>
+                        <div class="code-block">
+                            <pre><code>var summary = new SourceReviewSummary {
+    LocationID = locationId,
+    TalabatAvgRating = reviews.Average(r => r.Rate),
+    TalabatTotalResponses = reviews.Count,
+    Date = DateOnly.FromDateTime(DateTime.UtcNow)
+};</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">8</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-paper-plane"></i> نشر عبر RabbitMQ</h3>
+                        <p>PublishLocationReviewSummaryScheduler ينشر الملخصات</p>
+                        <div class="code-block">
+                            <pre><code>var message = new ReviewSummaryMessage {
+    LocationID = summary.LocationID,
+    Rating = summary.AvgRate,
+    TotalResponseCount = summary.TotalResponses
+};
+
+_eventPublisher.AddEvent(
+    new MessageBrokerEvent(
+        message, 
+        "review.summary.published"
+    )
+);
+_eventPublisher.Publish();</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marker">9</div>
+                    <div class="timeline-content">
+                        <h3><i class="fas fa-bell"></i> الأنظمة الأخرى تستقبل</h3>
+                        <p>Consumers في أنظمة مختلفة تعالج الرسائل</p>
+                        <ul class="feature-list small">
+                            <li>نظام التقارير: يحدث Dashboard</li>
+                            <li>نظام الإشعارات: يرسل تنبيهات للمديرين</li>
+                            <li>نظام Analytics: يحلل الترندات</li>
+                            <li>نظام CRM: يحدث ملفات العملاء</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Design Patterns Section -->
+    <section id="patterns" class="section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-puzzle-piece"></i>
+                Design Patterns المستخدمة
+            </h2>
+
+            <div class="patterns-grid">
+                <div class="card pattern-card">
+                    <div class="pattern-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>Repository Pattern</h3>
+                    <p class="pattern-purpose">
+                        <strong>الهدف:</strong> فصل منطق الوصول للبيانات عن منطق العمل
+                    </p>
+                    <div class="code-block">
+                        <pre><code>public interface IRepository&lt;T&gt; 
+    where T : BaseEntity
+{
+    Task&lt;T&gt; GetByIdAsync(long id);
+    Task&lt;List&lt;T&gt;&gt; GetAllAsync();
+    Task&lt;List&lt;T&gt;&gt; GetAllAsync(
+        Expression&lt;Func&lt;T, bool&gt;&gt; predicate
+    );
+    void Add(T entity);
+    void Update(T entity);
+    void Delete(T entity);
+    void AddRange(IEnumerable&lt;T&gt; entities);
+}
+
+// الاستخدام
+var reviews = await _reviewRepository
+    .GetAllAsync(
+        r => r.LocationID == 123 
+        && !r.IsProcessed
+    );</code></pre>
+                    </div>
+                    <div class="pattern-benefits">
+                        <strong>المميزات:</strong>
+                        <ul>
+                            <li>سهولة تغيير Database</li>
+                            <li>سهولة Unit Testing</li>
+                            <li>كود نظيف ومنظم</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card pattern-card">
+                    <div class="pattern-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h3>Unit of Work Pattern</h3>
+                    <p class="pattern-purpose">
+                        <strong>الهدف:</strong> إدارة Transactions وضمان Atomicity
+                    </p>
+                    <div class="code-block">
+                        <pre><code>public interface IUnitOfWork : IDisposable
+{
+    ApplicationDbContext _context { get; set; }
+    Task&lt;bool&gt; SaveChangesAsync();
+    Task BeginTransactionAsync();
+    Task CommitTransactionAsync();
+    Task RollbackTransactionAsync();
+}
+
+// الاستخدام
+await _unitOfWork.BeginTransactionAsync();
+try 
+{
+    _repository.Add(review);
+    await _unitOfWork.SaveChangesAsync();
+    
+    _summaryRepo.Update(summary);
+    await _unitOfWork.SaveChangesAsync();
+    
+    await _unitOfWork.CommitTransactionAsync();
+}
+catch 
+{
+    await _unitOfWork.RollbackTransactionAsync();
+    throw;
+}</code></pre>
+                    </div>
+                    <div class="pattern-benefits">
+                        <strong>المميزات:</strong>
+                        <ul>
+                            <li>All-or-Nothing (كل العمليات أو لا شيء)</li>
+                            <li>Data Consistency</li>
+                            <li>Transaction Management</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card pattern-card">
+                    <div class="pattern-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <h3>CQRS Pattern</h3>
+                    <p class="pattern-purpose">
+                        <strong>الهدف:</strong> فصل القراءة (Query) عن الكتابة (Command)
+                    </p>
+                    <div class="code-block">
+                        <pre><code>// Command - تعديل البيانات
+public record SaveTalabatReviewsCommand(
+    long LocationId,
+    List&lt;Review&gt; Reviews
+) : IRequest&lt;RequestResult&lt;bool&gt;&gt;;
+
+public class SaveTalabatReviewsCommandHandler 
+    : IRequestHandler&lt;
+        SaveTalabatReviewsCommand, 
+        RequestResult&lt;bool&gt;
+    &gt;
+{
+    public async Task&lt;RequestResult&lt;bool&gt;&gt; Handle(
+        SaveTalabatReviewsCommand request,
+        CancellationToken cancellationToken
+    )
+    {
+        _repository.AddRange(reviewsToAdd);
+        return RequestResult&lt;bool&gt;.Success();
+    }
+}
+
+// Query - قراءة البيانات
+public record GetTalabatLocationsQuery() 
+    : IRequest&lt;RequestResult&lt;List&lt;LocationDto&gt;&gt;&gt;;
+
+public class GetTalabatLocationsQueryHandler 
+    : IRequestHandler&lt;
+        GetTalabatLocationsQuery, 
+        RequestResult&lt;List&lt;LocationDto&gt;&gt;
+    &gt;
+{
+    public async Task&lt;...&gt; Handle(...)
+    {
+        var locations = await _repository
+            .GetAllAsync(l => l.IsActive);
+        return RequestResult.Success(locations);
+    }
+}</code></pre>
+                    </div>
+                    <div class="pattern-benefits">
+                        <strong>المميزات:</strong>
+                        <ul>
+                            <li>أداء أفضل (Read optimized vs Write optimized)</li>
+                            <li>Scalability أفضل</li>
+                            <li>Separation of Concerns</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card pattern-card">
+                    <div class="pattern-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3>Mediator Pattern</h3>
+                    <p class="pattern-purpose">
+                        <strong>الهدف:</strong> تقليل الاعتماديات بين الكلاسات
+                    </p>
+                    <div class="code-block">
+                        <pre><code>// بدل ما تعمل كده:
+public class MyService
+{
+    private readonly ReviewRepo _reviewRepo;
+    private readonly LocationRepo _locationRepo;
+    private readonly SummaryRepo _summaryRepo;
+    // ... عشرات من Dependencies
+}
+
+// استخدم Mediator:
+public class MyService
+{
+    private readonly IMediator _mediator;
+    
+    public async Task DoWork()
+    {
+        var result = await _mediator.Send(
+            new SaveReviewsCommand(...)
+        );
+    }
+}</code></pre>
+                    </div>
+                    <div class="pattern-benefits">
+                        <strong>المميزات:</strong>
+                        <ul>
+                            <li>Loose Coupling</li>
+                            <li>سهولة الصيانة</li>
+                            <li>Clean Dependencies</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card pattern-card">
+                    <div class="pattern-icon">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <h3>Orchestrator Pattern</h3>
+                    <p class="pattern-purpose">
+                        <strong>الهدف:</strong> تنسيق العمليات المعقدة
+                    </p>
+                    <div class="code-block">
+                        <pre><code>public class LaunchTalabatRecentReviewScraperOrchestrator
+{
+    public async Task&lt;RequestResult&lt;bool&gt;&gt; Handle(...)
+    {
+        // 1. جلب الفروع
+        var locations = await _mediator.Send(
+            new GetTalabatLocationsQuery()
+        );
+        
+        // 2. لكل فرع
+        foreach (var location in locations)
+        {
+            // 3. جدولة Job
+            BackgroundJob.Schedule(
+                () => ProcessLocation(location),
+                delay
+            );
+        }
+        
+        return RequestResult.Success();
+    }
+}</code></pre>
+                    </div>
+                    <div class="pattern-benefits">
+                        <strong>المميزات:</strong>
+                        <ul>
+                            <li>تنظيم الـ Workflows المعقدة</li>
+                            <li>Centralized Logic</li>
+                            <li>Easy to Debug</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Expansion Section -->
+    <section id="expansion" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-expand-arrows-alt"></i>
+                التوسع لمصادر أخرى (Multi-Source Expansion)
+            </h2>
+
+            <div class="card highlight-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-question-circle"></i> السيناريو</h3>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        تريد إضافة مصادر جديدة لجلب الآراء منها:
+                    </p>
+                    <ul class="source-list">
+                        <li><i class="fas fa-utensils"></i> <strong>Jahez (جاهز)</strong></li>
+                        <li><i class="fas fa-hamburger"></i> <strong>HungerStation (هنقرستيشن)</strong></li>
+                        <li><i class="fas fa-motorcycle"></i> <strong>Mrsool (مرسول)</strong></li>
+                        <li><i class="fas fa-car"></i> <strong>ToYou (توصيل لك)</strong></li>
+                        <li><i class="fas fa-globe"></i> <strong>Google Reviews</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="challenge-card">
+                <h3><i class="fas fa-exclamation-triangle"></i> التحديات</h3>
+                <div class="grid-2">
+                    <div class="challenge">
+                        <h4>1. اختلاف هيكل البيانات</h4>
+                        <div class="code-block">
+                            <pre><code>// Talabat
+{
+  "firstName": "أحمد",
+  "rate": 5,
+  "feedback": "ممتاز",
+  "date": "28 December 2025"
+}
+
+// Jahez
+{
+  "customer_name": "أحمد محمد",
+  "rating": 5,
+  "comment": "ممتاز",
+  "review_date": "2025-12-28T10:30:00"
+}
+
+// HungerStation
+{
+  "reviewer": "أحمد",
+  "stars": 5,
+  "review_text": "ممتاز",
+  "timestamp": 1735372800
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="challenge">
+                        <h4>2. اختلاف Authentication</h4>
+                        <ul class="feature-list small">
+                            <li><strong>Talabat:</strong> Public API - لا يحتاج مصادقة</li>
+                            <li><strong>Jahez:</strong> API Key في Header</li>
+                            <li><strong>HungerStation:</strong> OAuth 2.0</li>
+                            <li><strong>Google:</strong> Service Account + JWT</li>
+                        </ul>
+                    </div>
+
+                    <div class="challenge">
+                        <h4>3. اختلاف Rate Limiting</h4>
+                        <ul class="feature-list small">
+                            <li><strong>Talabat:</strong> لا يوجد (حالياً)</li>
+                            <li><strong>Jahez:</strong> 100 requests/minute</li>
+                            <li><strong>HungerStation:</strong> 50 requests/minute</li>
+                            <li><strong>Google:</strong> 1000 requests/day</li>
+                        </ul>
+                    </div>
+
+                    <div class="challenge">
+                        <h4>4. اختلاف Location Identifier</h4>
+                        <ul class="feature-list small">
+                            <li><strong>Talabat:</strong> Integer ID (123, 456)</li>
+                            <li><strong>Jahez:</strong> String ID ("loc_abc123")</li>
+                            <li><strong>HungerStation:</strong> UUID</li>
+                            <li><strong>Google:</strong> Place ID</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solutions Section -->
+    <section id="solutions" class="section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-lightbulb"></i>
+                الحلول المقترحة (Proposed Solutions)
+            </h2>
+
+            <!-- Solution 1: Adapter Pattern -->
+            <div class="card solution-card">
+                <div class="solution-header">
+                    <h3><i class="fas fa-plug"></i> الحل 1: Adapter Pattern</h3>
+                    <span class="solution-badge recommended">الأفضل ⭐</span>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        إنشاء <strong>Adapter</strong> لكل مصدر يحول البيانات إلى <strong>صيغة موحدة</strong>
+                    </p>
+
+                    <div class="code-block">
+                        <pre><code>// 1. Common Interface
+public interface IReviewSourceAdapter
+{
+    SourceType Source { get; }
+    Task&lt;List&lt;UnifiedReview&gt;&gt; FetchReviewsAsync(
+        string locationIdentifier,
+        DateTime since,
+        int limit
+    );
+}
+
+// 2. Unified Review Model
+public class UnifiedReview
+{
+    public string CustomerName { get; set; }
+    public int Rating { get; set; }  // 1-5
+    public string Comment { get; set; }
+    public DateTime ReviewDate { get; set; }
+    public SourceType Source { get; set; }
+}
+
+// 3. Talabat Adapter
+public class TalabatReviewAdapter : IReviewSourceAdapter
+{
+    public SourceType Source => SourceType.Talabat;
+    
+    public async Task&lt;List&lt;UnifiedReview&gt;&gt; FetchReviewsAsync(
+        string locationIdentifier,
+        DateTime since,
+        int limit
+    )
+    {
+        var rawReviews = await CallTalabatAPI(locationIdentifier);
+        
+        return rawReviews.Select(r => new UnifiedReview
+        {
+            CustomerName = r.FirstName,
+            Rating = r.Rate,
+            Comment = r.Feedback,
+            ReviewDate = ParseTalabatDate(r.Date),
+            Source = SourceType.Talabat
+        }).ToList();
+    }
+}
+
+// 4. Jahez Adapter
+public class JahezReviewAdapter : IReviewSourceAdapter
+{
+    public SourceType Source => SourceType.Jahez;
+    
+    public async Task&lt;List&lt;UnifiedReview&gt;&gt; FetchReviewsAsync(
+        string locationIdentifier,
+        DateTime since,
+        int limit
+    )
+    {
+        var rawReviews = await CallJahezAPI(locationIdentifier);
+        
+        return rawReviews.Select(r => new UnifiedReview
+        {
+            CustomerName = r.CustomerName,
+            Rating = r.Rating,
+            Comment = r.Comment,
+            ReviewDate = r.ReviewDate,
+            Source = SourceType.Jahez
+        }).ToList();
+    }
+}</code></pre>
+                    </div>
+
+                    <div class="implementation">
+                        <h4><i class="fas fa-cogs"></i> التنفيذ</h4>
+                        <div class="code-block">
+                            <pre><code>// 5. Factory Pattern للحصول على Adapter
+public class ReviewSourceAdapterFactory
+{
+    private readonly IEnumerable&lt;IReviewSourceAdapter&gt; _adapters;
+    
+    public ReviewSourceAdapterFactory(
+        IEnumerable&lt;IReviewSourceAdapter&gt; adapters
+    )
+    {
+        _adapters = adapters;
+    }
+    
+    public IReviewSourceAdapter GetAdapter(SourceType source)
+    {
+        return _adapters.FirstOrDefault(
+            a => a.Source == source
+        ) ?? throw new Exception($"No adapter for {source}");
+    }
+}
+
+// 6. Universal Orchestrator
+public class UniversalReviewScraperOrchestrator
+{
+    private readonly ReviewSourceAdapterFactory _factory;
+    
+    public async Task ProcessLocation(
+        Location location,
+        SourceType source
+    )
+    {
+        var adapter = _factory.GetAdapter(source);
+        
+        var locationId = GetLocationIdentifier(location, source);
+        
+        var reviews = await adapter.FetchReviewsAsync(
+            locationIdentifier: locationId,
+            since: DateTime.UtcNow.AddDays(-1),
+            limit: 100
+        );
+        
+        await SaveReviews(reviews, location);
+    }
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="benefits-section">
+                        <div class="grid-2">
+                            <div>
+                                <h4><i class="fas fa-check-circle"></i> المميزات</h4>
+                                <ul class="feature-list">
+                                    <li>كود موحد ومنظم</li>
+                                    <li>سهولة إضافة مصادر جديدة</li>
+                                    <li>سهولة Testing</li>
+                                    <li>Separation of Concerns</li>
+                                    <li>Type Safety</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4><i class="fas fa-exclamation-circle"></i> العيوب</h4>
+                                <ul class="feature-list">
+                                    <li>عدد كلاسات أكبر</li>
+                                    <li>Abstraction Overhead (بسيط)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Solution 2: Dynamic Location Mapping -->
+            <div class="card solution-card">
+                <div class="solution-header">
+                    <h3><i class="fas fa-map-marked-alt"></i> الحل 2: Dynamic Location Mapping</h3>
+                    <span class="solution-badge">مكمل للحل 1</span>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        جدول في Database يربط بين Location الداخلي و IDs المختلفة في كل مصدر
+                    </p>
+
+                    <div class="code-block">
+                        <pre><code>// Entity
+[Table("LocationSource", Schema = "Client")]
+public class LocationSource : BaseEntity
+{
+    public long LocationID { get; set; }
+    public SourceType Source { get; set; }
+    public string ExternalIdentifier { get; set; }  // مرن
+    public Dictionary&lt;string, string&gt; Metadata { get; set; }
+    public bool IsActive { get; set; }
+    
+    public virtual Location Location { get; set; }
+}
+
+// مثال البيانات
+LocationID | Source        | ExternalIdentifier | Metadata
+-----------+---------------+--------------------+----------
+123        | Talabat       | "456"             | {}
+123        | Jahez         | "loc_abc123"      | {"region": "riyadh"}
+123        | HungerStation | "uuid-here"       | {}
+123        | Google        | "ChIJ..."         | {"placeId": "..."}
+
+// الاستخدام
+public async Task&lt;string&gt; GetLocationIdentifier(
+    long locationId,
+    SourceType source
+)
+{
+    var locationSource = await _context.LocationSources
+        .FirstOrDefaultAsync(
+            ls => ls.LocationID == locationId 
+            && ls.Source == source 
+            && ls.IsActive
+        );
+    
+    return locationSource?.ExternalIdentifier;
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Solution 3: Strategy Pattern for Rate Limiting -->
+            <div class="card solution-card">
+                <div class="solution-header">
+                    <h3><i class="fas fa-tachometer-alt"></i> الحل 3: Strategy Pattern لـ Rate Limiting</h3>
+                </div>
+                <div class="card-body">
+                    <div class="code-block">
+                        <pre><code>public interface IRateLimitStrategy
+{
+    Task WaitIfNeededAsync();
+    void RecordRequest();
+}
+
+public class TalabatRateLimitStrategy : IRateLimitStrategy
+{
+    // لا يوجد Rate Limiting
+    public Task WaitIfNeededAsync() => Task.CompletedTask;
+    public void RecordRequest() { }
+}
+
+public class JahezRateLimitStrategy : IRateLimitStrategy
+{
+    private readonly SemaphoreSlim _semaphore = new(100); // 100/min
+    private readonly Queue&lt;DateTime&gt; _requests = new();
+    
+    public async Task WaitIfNeededAsync()
+    {
+        await _semaphore.WaitAsync();
+        
+        var oneMinuteAgo = DateTime.UtcNow.AddMinutes(-1);
+        while (_requests.Count > 0 && _requests.Peek() < oneMinuteAgo)
+            _requests.Dequeue();
+        
+        if (_requests.Count >= 100)
+        {
+            var delay = _requests.Peek().AddMinutes(1) - DateTime.UtcNow;
+            await Task.Delay(delay);
+        }
+    }
+    
+    public void RecordRequest()
+    {
+        _requests.Enqueue(DateTime.UtcNow);
+        _semaphore.Release();
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Solution 4: Message Format Standardization -->
+            <div class="card solution-card">
+                <div class="solution-header">
+                    <h3><i class="fas fa-envelope"></i> الحل 4: توحيد صيغة الرسائل</h3>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        استخدام <strong>Event Schema</strong> موحد مع Source-specific metadata
+                    </p>
+
+                    <div class="code-block">
+                        <pre><code>public class UniversalReviewSummaryMessage : BaseMessage
+{
+    public long LocationID { get; set; }
+    public long CompanyID { get; set; }
+    
+    // بيانات موحدة
+    public double OverallRating { get; set; }
+    public int TotalResponseCount { get; set; }
+    
+    // بيانات لكل مصدر
+    public Dictionary&lt;SourceType, SourceSummary&gt; SourceSummaries { get; set; }
+    
+    public DateTime MessageCreatedDate { get; set; }
+}
+
+public class SourceSummary
+{
+    public SourceType Source { get; set; }
+    public double Rating { get; set; }
+    public int ReviewCount { get; set; }
+    public DateTime LastUpdated { get; set; }
+}
+
+// مثال
+{
+  "locationID": 123,
+  "companyID": 1,
+  "overallRating": 4.5,
+  "totalResponseCount": 350,
+  "sourceSummaries": {
+    "Talabat": {
+      "source": "Talabat",
+      "rating": 4.6,
+      "reviewCount": 150,
+      "lastUpdated": "2025-12-30T10:00:00Z"
+    },
+    "Jahez": {
+      "source": "Jahez",
+      "rating": 4.4,
+      "reviewCount": 120,
+      "lastUpdated": "2025-12-30T10:00:00Z"
+    },
+    "HungerStation": {
+      "source": "HungerStation",
+      "rating": 4.5,
+      "reviewCount": 80,
+      "lastUpdated": "2025-12-30T10:00:00Z"
+    }
+  }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Implementation Roadmap -->
+            <div class="card highlight-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-road"></i> خطة التنفيذ (Roadmap)</h3>
+                </div>
+                <div class="card-body">
+                    <div class="roadmap">
+                        <div class="roadmap-phase">
+                            <div class="phase-number">المرحلة 1</div>
+                            <div class="phase-content">
+                                <h4>البنية الأساسية</h4>
+                                <ul class="task-list">
+                                    <li><i class="fas fa-check"></i> إنشاء IReviewSourceAdapter interface</li>
+                                    <li><i class="fas fa-check"></i> إنشاء UnifiedReview model</li>
+                                    <li><i class="fas fa-check"></i> إنشاء LocationSource entity</li>
+                                    <li><i class="fas fa-check"></i> إنشاء ReviewSourceAdapterFactory</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="roadmap-phase">
+                            <div class="phase-number">المرحلة 2</div>
+                            <div class="phase-content">
+                                <h4>تنفيذ Adapters</h4>
+                                <ul class="task-list">
+                                    <li><i class="fas fa-spinner"></i> Refactor TalabatReviewAdapter</li>
+                                    <li><i class="fas fa-circle"></i> تنفيذ JahezReviewAdapter</li>
+                                    <li><i class="fas fa-circle"></i> تنفيذ HungerStationReviewAdapter</li>
+                                    <li><i class="fas fa-circle"></i> تنفيذ MrsoolReviewAdapter</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="roadmap-phase">
+                            <div class="phase-number">المرحلة 3</div>
+                            <div class="phase-content">
+                                <h4>Rate Limiting & Authentication</h4>
+                                <ul class="task-list">
+                                    <li><i class="fas fa-circle"></i> تنفيذ IRateLimitStrategy</li>
+                                    <li><i class="fas fa-circle"></i> تنفيذ IAuthenticationStrategy</li>
+                                    <li><i class="fas fa-circle"></i> دمجها مع Adapters</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="roadmap-phase">
+                            <div class="phase-number">المرحلة 4</div>
+                            <div class="phase-content">
+                                <h4>التحديثات النهائية</h4>
+                                <ul class="task-list">
+                                    <li><i class="fas fa-circle"></i> تحديث UniversalReviewSummaryMessage</li>
+                                    <li><i class="fas fa-circle"></i> تحديث Consumers</li>
+                                    <li><i class="fas fa-circle"></i> Testing شامل</li>
+                                    <li><i class="fas fa-circle"></i> Documentation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4><i class="fas fa-code"></i> Technologies</h4>
+                    <p>ASP.NET Core 9.0 • PostgreSQL • RabbitMQ • Redis • Hangfire</p>
+                </div>
+                <div class="footer-section">
+                    <h4><i class="fas fa-book"></i> Resources</h4>
+                    <ul>
+                        <li><a href="https://docs.microsoft.com/aspnet/core" target="_blank">ASP.NET Core Docs</a></li>
+                        <li><a href="https://www.rabbitmq.com/documentation.html" target="_blank">RabbitMQ Docs</a></li>
+                        <li><a href="https://www.hangfire.io/overview.html" target="_blank">Hangfire Docs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4><i class="fas fa-info-circle"></i> About</h4>
+                    <p>دليل شامل لفهم وتطوير نظام Sira.TalabatReviewsSync</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Sira Reviews Sync Documentation. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
